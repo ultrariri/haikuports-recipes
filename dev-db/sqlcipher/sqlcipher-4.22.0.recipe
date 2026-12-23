@@ -1,0 +1,121 @@
+SUMMARY="Full Database Encryption for SQLite"
+DESCRIPTION="SQLCipher extends the SQLite database library to add \
+security enhancements that make it more suitable for encrypted \
+local data storage such as on-the-fly encryption, tamper evidence, \
+and key derivation. Based on SQLite, SQLCipher closely tracks SQLite and \
+periodically integrates stable SQLite release features."
+HOMEPAGE="https://www.zetetic.net/sqlcipher"
+COPYRIGHT="2008-2025 ZETETIC LLC"
+LICENSE="BSD (3-clause)"
+REVISION="1"
+SOURCE_URI="https://github.com/sqlcipher/sqlcipher/archive/v$portVersion.tar.gz"
+CHECKSUM_SHA256="da37fa00352b7f95fbea49edbe564bceb6279ba780fe011caf6c3bf4d9807089"
+SOURCE_FILENAME="sqlcipher-$portVersion.tar.gz"
+
+ARCHITECTURES="all !x86_gcc2"
+SECONDARY_ARCHITECTURES="x86"
+
+# The library carries the version of the SQLite it is based on (see the
+# VERSION file of the sources), as libsqlite3 does.
+libVersion="3.55.0"
+libVersionCompat="$libVersion compat >= 0"
+
+PROVIDES="
+	sqlcipher$secondaryArchSuffix = $portVersion
+	cmd:sqlcipher$secondaryArchSuffix = $portVersion
+	lib:libsqlcipher$secondaryArchSuffix = $libVersionCompat
+	"
+REQUIRES="
+	haiku$secondaryArchSuffix
+	lib:libcrypto$secondaryArchSuffix
+	lib:libz$secondaryArchSuffix
+	"
+
+PROVIDES_devel="
+	sqlcipher${secondaryArchSuffix}_devel = $portVersion
+	devel:libsqlcipher$secondaryArchSuffix = $libVersionCompat
+	"
+REQUIRES_devel="
+	sqlcipher$secondaryArchSuffix == $portVersion base
+	"
+
+BUILD_REQUIRES="
+	haiku${secondaryArchSuffix}_devel
+	devel:libcrypto$secondaryArchSuffix >= 3
+	devel:libz$secondaryArchSuffix
+	"
+BUILD_PREREQUIRES="
+	cmd:gcc$secondaryArchSuffix
+	cmd:ld$secondaryArchSuffix
+	cmd:make
+	"
+
+defineDebugInfoPackage sqlcipher$secondaryArchSuffix \
+	"$binDir"/sqlcipher \
+	"$libDir"/libsqlcipher.so.$libVersion
+
+# The build system of SQLite names everything "sqlite3". So that SQLCipher
+# can be installed beside SQLite, the library is named libsqlcipher (with
+# its own soname, libsqlcipher.so.0), the shell sqlcipher, and the headers
+# go to include/sqlcipher.
+makeArgs="
+	libsqlite3.DLL.basename=libsqlcipher
+	LDFLAGS.libsqlite3.soname=-Wl,-soname,libsqlcipher.so.0
+	"
+
+BUILD()
+{
+	# Keep up-to-date with sqlite. SQLCipher needs SQLITE_HAS_CODEC, its
+	# init and shutdown hooks, and temporary tables in memory
+	# (--with-tempstore=yes).
+	export CPPFLAGS="$CPPFLAGS \
+		-DSQLITE_HAS_CODEC \
+		-DSQLITE_EXTRA_INIT=sqlcipher_extra_init \
+		-DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown \
+		-DSQLITE_ENABLE_COLUMN_METADATA=1 \
+		-DSQLITE_ENABLE_UNLOCK_NOTIFY \
+		-DSQLITE_ENABLE_DBSTAT_VTAB \
+		-DSQLITE_SECURE_DELETE=1 \
+		-DSQLITE_ENABLE_FTS3_PARENTHESIS"
+	export LDFLAGS="$LDFLAGS -lcrypto"
+
+	./configure --prefix=$prefix \
+		--bindir=$binDir \
+		--mandir=$manDir \
+		--includedir=$includeDir/sqlcipher \
+		--libdir=$libDir \
+		--with-tempstore=yes \
+		--enable-fts3 --enable-fts4 --enable-fts5 \
+		--enable-rtree \
+		--disable-tcl \
+		--disable-readline \
+		--disable-static
+
+	# Not using "make $jobArgs" because parallel builds are not supported.
+	make $makeArgs
+}
+
+INSTALL()
+{
+	make $makeArgs install
+
+	mv "$binDir"/sqlite3 "$binDir"/sqlcipher
+	rm -rf "$manDir"
+
+	mv "$libDir"/pkgconfig/sqlite3.pc "$libDir"/pkgconfig/sqlcipher.pc
+	sed -i -e 's/-lsqlite3/-lsqlcipher/' \
+		-e 's/^Name: .*/Name: SQLCipher/' \
+		"$libDir"/pkgconfig/sqlcipher.pc
+
+	install -d -m 755 "$docDir"
+	install -t "$docDir" -m 644 README.md LICENSE.md
+
+	prepareInstalledDevelLib libsqlcipher
+	fixPkgconfig
+	packageEntries devel "$developDir"
+}
+
+TEST()
+{
+	make $makeArgs fuzztest
+}
