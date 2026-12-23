@@ -18,6 +18,8 @@ Recettes HaikuPorts mises à jour pour Financial, rangées comme dans l'arbre Ha
 | 2026-12-23 | Paquets SQLCipher 4.22.0-1 construits : `sqlcipher`, `_devel`, `_debuginfo` (x86_64, `haiku64`) et `sqlcipher_x86`, `_devel`, `_debuginfo` (x86_gcc2, `haiku32`), dans `/boot/home/dev/haikuports/packages`. Vérifiés : soname `libsqlcipher.so.0`, dépendances Haiku, OpenSSL 3 et zlib, SQLite 3.55.0 / SQLCipher 4.22.0 community, fichier chiffré, bonne clé acceptée, mauvaise refusée. Pas installés. | Demande du propriétaire. |
 | 2026-12-23 | Projet renommé `haikuports/` (il s'appelait `sqlcipher/`), avec `dev-db/sqlcipher` et `dev-db/sqlite`. | Choix du propriétaire : nomenclature de HaikuPorts. |
 | 2026-12-23 | Recette SQLite 3.55.0.0 (sortie le 2026-12-07 ; HaikuPorts en est à 3.54.1.0, aucune pull request pour 3.55.0) : la recette 3.54.1.0 de HaikuPorts, nouvelle somme SHA256 ; archive vérifiée par la somme SHA3-256 publiée par sqlite.org. | Demande du propriétaire : SQLite à jour aussi. |
+| 2026-12-23 | Paquets SQLite 3.55.0.0-1 construits : `sqlite`, `_devel`, `_debuginfo` (x86_64, `haiku64`) et `sqlite_x86`, `_devel`, `_debuginfo` (x86_gcc2, `haiku32`). Vérifiés : soname `libsqlite3.so.0`, dépendances identiques à la recette 3.54.1.0 (ncursesw, readline, zlib), shell à 3.55.0 (source 2026-12-07). Pas installés. `readline_devel` et `readline_x86_devel`, demandés par la recette, installés par le propriétaire. | Demande du propriétaire. |
+| 2026-12-23 | Paquets construits sur R1/beta6 : ils dépendent de `haiku >= r1~beta6`, et ne s'installent pas sur R1/beta5. Pour R1/beta5, il faudrait des machines R1/beta5 (pas de compilation croisée fiable avec haikuporter). | Question du propriétaire. |
 
 ## Licences
 - SQLCipher : BSD (3 clauses), Zetetic LLC.
@@ -30,5 +32,4 @@ Recettes HaikuPorts mises à jour pour Financial, rangées comme dans l'arbre Ha
   il a été mis de côté sous `hpkgInfoCache.damaged` sur les deux machines.
 
 ## Points en attente
-- Construction et essai de SQLite 3.55.0.0.
 - Financial : dépendre de `lib:libsqlcipher` / `lib:libsqlcipher_x86` au lieu de `~/config/non-packaged`.
