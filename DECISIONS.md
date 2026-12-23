@@ -20,6 +20,8 @@ Recettes HaikuPorts mises à jour pour Financial, rangées comme dans l'arbre Ha
 | 2026-12-23 | Recette SQLite 3.55.0.0 (sortie le 2026-12-07 ; HaikuPorts en est à 3.54.1.0, aucune pull request pour 3.55.0) : la recette 3.54.1.0 de HaikuPorts, nouvelle somme SHA256 ; archive vérifiée par la somme SHA3-256 publiée par sqlite.org. | Demande du propriétaire : SQLite à jour aussi. |
 | 2026-12-23 | Paquets SQLite 3.55.0.0-1 construits : `sqlite`, `_devel`, `_debuginfo` (x86_64, `haiku64`) et `sqlite_x86`, `_devel`, `_debuginfo` (x86_gcc2, `haiku32`). Vérifiés : soname `libsqlite3.so.0`, dépendances identiques à la recette 3.54.1.0 (ncursesw, readline, zlib), shell à 3.55.0 (source 2026-12-07). Pas installés. `readline_devel` et `readline_x86_devel`, demandés par la recette, installés par le propriétaire. | Demande du propriétaire. |
 | 2026-12-23 | Paquets construits sur R1/beta6 : ils dépendent de `haiku >= r1~beta6`, et ne s'installent pas sur R1/beta5. Pour R1/beta5, il faudrait des machines R1/beta5 (pas de compilation croisée fiable avec haikuporter). | Question du propriétaire. |
+| 2026-12-23 | Publication des paquets : constitution sur demande du propriétaire, sur `haiku64` et `haiku32` ; dépôt dans le dossier NFS partagé (`/boot/home/shared` des VM = `~/haiku-vm/shared` de `lion`) ; envoi automatique de `lion` vers `fevik` par rsync, dès la constitution. Le Mac n'intervient pas dans le transfert. Dépôt Haiku sur `fevik`, dans `/var/www/hpkg.ultrabill.net` (`https://hpkg.ultrabill.net`), chemins `ultrabill/r1beta6/<architecture>/current`. Paquets publiés : Financial, SQLCipher, SQLite, et d'autres selon les besoins. | Choix du propriétaire (hébergement sur un VPS plutôt que sur `lion`). |
+| 2026-12-23 | Accès de `lion` à `fevik` : clé dédiée `~/.ssh/fevik_hpkg` de `lion` (ed25519, « lion-hpkg-push »), entrée `fevik-hpkg` de `~/.ssh/config` (compte `www-data`, IPv4 seulement, clé d'hôte vérifiée contre celle déjà connue du Mac). Sur `fevik` : clé dans `/etc/ssh/authorized_keys/www-data` avec `restrict` et `from=` (adresse publique de `lion`), bloc `Match User www-data` avec `ForceCommand /usr/bin/rrsync -wo /var/www/hpkg.ultrabill.net`, mot de passe et terminal refusés. Les fichiers arrivent en `www-data:www-data`. Vérifié : rsync en écriture accepté, shell et lecture refusés. | Demande du propriétaire : clé dédiée à `lion`, fichiers en `www-data:www-data`. |
 
 ## Licences
 - SQLCipher : BSD (3 clauses), Zetetic LLC.
@@ -27,6 +29,9 @@ Recettes HaikuPorts mises à jour pour Financial, rangées comme dans l'arbre Ha
 - Recettes HaikuPorts : licence MIT du dépôt HaikuPorts.
 
 ## Pièges rencontrés
+- Sur `fevik`, le bloc `Match User www-data` ne s'appliquait pas au début (`sshd -T -C user=www-data,…`
+  montrait l'`AuthorizedKeysFile` par défaut) ; corrigé par le propriétaire. Toujours vérifier avec
+  `sshd -T -C`, et lancer rsync avec `ssh -o BatchMode=yes` (pas d'essai de mot de passe).
 - `repository/hpkgInfoCache` de l'arbre HaikuPorts peut être abîmé par une écriture interrompue
   (« invalid load key, '\x00' » au lancement de haikuporter) : c'est un cache, haikuporter le refait ;
   il a été mis de côté sous `hpkgInfoCache.damaged` sur les deux machines.
