@@ -31,6 +31,7 @@ Recettes HaikuPorts mises à jour pour Financial, rangées comme dans l'arbre Ha
 - SQLCipher : BSD (3 clauses), Zetetic LLC.
 - SQLite : domaine public.
 - Recettes HaikuPorts : licence MIT du dépôt HaikuPorts.
+| 2026-12-23 | `VENDOR="ultrabill"` dans `~/config/settings/haikuports.conf` des deux VM ; SQLite et SQLCipher reconstruits avec. | `package_repo` exige que chaque paquet ait le même vendor que le dépôt (`ultrabill`) ; haikuporter met « Haiku Project » par défaut. Réglage local : les recettes ne changent pas (sans effet sur la future pull request). |
 
 ## Pièges rencontrés
 - Sur `fevik`, le bloc `Match User www-data` ne s'appliquait pas au début (`sshd -T -C user=www-data,…`
@@ -39,6 +40,10 @@ Recettes HaikuPorts mises à jour pour Financial, rangées comme dans l'arbre Ha
 - `repository/hpkgInfoCache` de l'arbre HaikuPorts peut être abîmé par une écriture interrompue
   (« invalid load key, '\x00' » au lancement de haikuporter) : c'est un cache, haikuporter le refait ;
   il a été mis de côté sous `hpkgInfoCache.damaged` sur les deux machines.
+- `package_repo create` refuse un paquet dont le vendor diffère de celui de `repo.info`
+  (« package 'sqlcipher' has unexpected vendor 'Haiku Project' (expected 'ultrabill') »).
+- `repo.sha256` ne contient que l'empreinte hexadécimale, sans nom de fichier : `sha256sum -c`
+  ne sait pas le lire ; comparer avec `sha256sum repo | cut -d' ' -f1`.
 
 ## Points en attente
 - Financial : dépendre de `lib:libsqlcipher` / `lib:libsqlcipher_x86` au lieu de `~/config/non-packaged`.
